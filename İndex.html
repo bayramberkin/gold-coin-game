@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gold Coin | Digital Empire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&family=Exo+2:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://adsgram.ai/sdk.js"></script>
+    <style>
+        body { background: radial-gradient(circle at top, #2b210a 0%, #000 100%); color: white; font-family: 'Exo 2', sans-serif; margin: 0; overflow: hidden; height: 100vh; touch-action: manipulation; }
+        .money-font { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        .page { display: none; height: 100%; overflow-y: auto; }
+        .page.active { display: flex; flex-direction: column; }
+        .gold-coin-main { width: 220px; height: 220px; border-radius: 50%; background: linear-gradient(135deg, #ffd700 0%, #b8860b 50%, #8b6508 100%); border: 8px solid #333; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255,255,255,0.5); transition: transform 0.05s; margin: 0 auto; cursor: pointer; user-select: none; }
+        .gold-coin-main::before { content: "G"; font-family: 'Orbitron'; font-size: 110px; color: rgba(0, 0, 0, 0.7); }
+        .pop { transform: scale(0.95); }
+        .bottom-card { background: linear-gradient(180deg, #1c1f24 0%, #000 100%); border-top: 3px solid #f5a623; border-top-left-radius: 30px; border-top-right-radius: 30px; position: fixed; bottom: 0; width: 100%; left: 0; padding-bottom: 20px; z-index: 10; }
+        .reward-card, .friend-card { background: rgba(255,255,255,0.05); border-radius: 15px; margin-bottom: 10px; border-left: 4px solid #f5a623; padding: 12px; transition: 0.2s; }
+        .lvl-bar-bg { background: rgba(255,255,255,0.1); border-radius: 10px; height: 6px; width: 100%; margin-top: 4px; overflow: hidden; }
+        #lvlBarFill { background: linear-gradient(90deg, #f5a623, #ffd700); height: 100%; width: 0%; transition: width 0.3s; }
+        .floating-num { position: absolute; color: #ffd700; font-weight: 900; font-size: 30px; pointer-events: none; animation: floatUp 0.6s ease-out forwards; z-index: 100; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-120px); } }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px); animation: fadeIn 0.3s ease-out; }
+        .modal.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-content { background: linear-gradient(180deg, #1a1520 0%, #0a0808 100%); border-radius: 25px; width: 90%; max-width: 420px; max-height: 85vh; overflow-y: auto; border: 2px solid #9333ea; box-shadow: 0 0 50px rgba(147, 51, 234, 0.3); animation: slideUp 0.3s ease-out; }
+        .profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #ffd700, #ff6b35); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 50px; border: 5px solid rgba(255,215,0,0.3); box-shadow: 0 0 30px rgba(255,215,0,0.4); }
+        .rank-badge { background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%); padding: 15px 25px; border-radius: 20px; text-align: center; box-shadow: 0 0 25px rgba(255,215,0,0.4), inset 0 2px 10px rgba(255,255,255,0.3); border: 2px solid rgba(255,215,0,0.5); margin: 20px 0; }
+        .dashboard-btn { background: linear-gradient(135deg, rgba(147,51,234,0.2) 0%, rgba(79,70,229,0.2) 100%); border: 2px solid rgba(147,51,234,0.4); border-radius: 18px; padding: 20px; text-align: center; transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: rgba(147,51,234,0.3); color: white; border: 2px solid rgba(147,51,234,0.5); width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .section-content { padding: 25px; }
+        .info-box { background: rgba(255,215,0,0.08); border-left: 4px solid #ffd700; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .roadmap-item { background: rgba(147,51,234,0.1); border-left: 4px solid #9333ea; padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; }
+        .toggle-switch { position: relative; width: 60px; height: 30px; background: rgba(255,255,255,0.1); border-radius: 30px; cursor: pointer; }
+        .toggle-switch.active { background: linear-gradient(135deg, #ffd700, #ff8c00); }
+        .toggle-switch::after { content: ''; position: absolute; width: 24px; height: 24px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+        .toggle-switch.active::after { left: 33px; }
+        .wallet-status { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .wallet-status.connected { background: rgba(34,197,94,0.2); color: #22c55e; border: 1px solid #22c55e; }
+        .wallet-status.disconnected { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; }
+        .profile-btn { background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%); border: 2px solid rgba(147,51,234,0.5); box-shadow: 0 0 15px rgba(147,51,234,0.3); }
+        .market-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 10px; }
+        .product-card { background: linear-gradient(135deg, rgba(255,215,0,0.1) 0%, rgba(255,140,0,0.05) 100%); border: 2px solid rgba(255,215,0,0.3); border-radius: 18px; padding: 15px; cursor: pointer; position: relative; overflow: hidden; }
+        .product-icon { font-size: 36px; text-align: center; margin-bottom: 8px; }
+        .product-level { position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #9333ea, #7c3aed); color: white; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: bold; }
+        .product-name { font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 8px; color: #ffd700; }
+        .product-buy-btn { width: 100%; background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; padding: 8px; border-radius: 10px; font-weight: bold; font-size: 11px; text-align: center; }
+        .product-detail-header { background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%); padding: 25px; border-radius: 25px 25px 0 0; text-align: center; }
+        .stat-box { background: rgba(147,51,234,0.2); border: 2px solid rgba(147,51,234,0.4); border-radius: 15px; padding: 15px; margin-bottom: 12px; }
+        .invest-btn { width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 16px; border-radius: 15px; font-weight: bold; font-size: 16px; text-align: center; }
+        .invest-btn.insufficient { background: linear-gradient(135deg, #6b7280, #4b5563); opacity: 0.7; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+    <div class="p-4 grid grid-cols-3 gap-2 z-10">
+        <div class="bg-[#1c1f24] p-2 rounded-xl border-b-2 border-blue-500">
+            <p class="text-[8px] text-gray-400 font-bold uppercase">Seviye <span id="lvlLabel">1</span></p>
+            <div class="lvl-bar-bg"><div id="lvlBarFill"></div></div>
+        </div>
+        <div class="bg-[#1c1f24] p-2 rounded-xl border-b-2 border-yellow-600 text-center">
+            <p class="text-[8px] text-gray-400 font-bold uppercase">Tık Gücü</p>
+            <p class="text-xs font-bold text-yellow-500" id="tpcDisplay">+1</p>
+        </div>
+        <button onclick="openProfile()" class="profile-btn p-2 rounded-xl text-center">
+            <p class="text-[8px] text-purple-200 font-bold uppercase">Profil</p>
+            <p class="text-lg">👤</p>
+        </button>
+    </div>
+
+    <div class="text-center py-4">
+        <div class="flex items-center justify-center gap-2">
+            <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center text-black font-bold">G</div>
+            <span id="balanceDisplay" class="text-5xl font-black money-font text-white">0</span>
+        </div>
+        <p class="text-[10px] text-gray-400 font-bold uppercase mt-1" id="pphText">SAATLİK: +0</p>
+    </div>
+
+    <div id="exchangePage" class="page active flex-1 items-center justify-center"><div id="mainBtn" class="gold-coin-main"></div></div>
+    <div id="marketPage" class="page flex-1 pb-32"><div class="p-4"><div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold text-yellow-500 money-font uppercase">Yatırım Merkezi</h2><button onclick="fullEnergy()" id="boostBtn" class="bg-blue-600 px-3 py-1 rounded-full text-[10px] font-bold uppercase">⚡ Fulle (3/3)</button></div><div class="market-grid" id="marketGrid"></div></div></div>
+    <div id="friendPage" class="page flex-1 p-6 pb-32"><h2 class="text-xl font-bold text-blue-400 money-font uppercase mb-4">Ekip</h2><div class="friend-card bg-blue-900/20 mb-4 p-5 border-blue-500"><p class="font-bold text-white text-sm mb-2">Davet Linkin</p><div class="flex gap-2"><input type="text" readonly value="https://t.me/Gold_Coin_App_bot/goldcoin" class="bg-black/50 p-2 rounded-lg text-[10px] flex-1 text-gray-300 border border-blue-500/30"><button onclick="copyRef()" class="bg-blue-600 px-3 py-1 rounded-lg text-xs font-bold uppercase">KOPYALA</button></div></div></div>
+    <div id="rewardPage" class="page flex-1 p-6 pb-32">
+        <h2 class="text-xl font-bold text-green-500 money-font uppercase mb-4">Ödüller</h2>
+        <div class="reward-card mb-4"><div class="flex justify-between items-center"><div><p class="font-bold text-white uppercase">Günlük Bonus</p><p class="text-[9px] text-gray-400">24 saatte bir alınabilir.</p></div><button onclick="claimDaily()" class="bg-green-600 px-3 py-1 rounded-lg text-xs font-bold uppercase">Al</button></div></div>
+        <div class="reward-card"><div class="flex justify-between items-center"><div><p class="font-bold text-white uppercase">Reklam İzle</p><p class="text-[9px] text-gray-400 uppercase">Kalan: <span id="adLimitDisplay">24/24</span></p></div><button onclick="watchAd()" id="adBtn" class="bg-yellow-600 px-3 py-1 rounded-lg text-xs font-bold text-black uppercase">İzle</button></div></div>
+    </div>
+
+    <div class="bottom-card p-6">
+        <div class="flex justify-between items-center mb-6 px-2"><div class="flex items-center gap-3"><span class="text-3xl">⚡</span><div class="leading-none text-left"><p class="text-[10px] text-gray-500 font-bold uppercase">Enerji</p><p class="font-bold text-xl text-yellow-500" id="energyDisplay">1000/1000</p></div></div><p class="text-[10px] text-gray-400 uppercase font-bold text-right" id="rankDisplay">Stajyer CEO</p></div>
+        <div class="grid grid-cols-4 gap-3">
+            <button onclick="showPage('exchangePage')" class="nav-btn flex flex-col items-center text-yellow-500">🏠<span class="text-[10px] font-bold uppercase">Borsa</span></button>
+            <button onclick="showPage('marketPage')" class="nav-btn flex flex-col items-center text-gray-400">💎<span class="text-[10px] font-bold uppercase">Yatırım</span></button>
+            <button onclick="showPage('friendPage')" class="nav-btn flex flex-col items-center text-gray-400">👥<span class="text-[10px] font-bold uppercase">Ekip</span></button>
+            <button onclick="showPage('rewardPage')" class="nav-btn flex flex-col items-center text-gray-400">🎁<span class="text-[10px] font-bold uppercase">Ödül</span></button>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeProductModal()">×</button><div class="product-detail-header"><div class="product-detail-icon" id="modalIcon">💎</div><h2 class="text-2xl font-bold money-font text-black" id="modalName">Ürün Adı</h2><p class="text-sm text-black/70 font-semibold mt-1" id="modalLevel">Level 0</p></div><div class="section-content"><div class="info-box"><p class="text-sm text-gray-300 leading-relaxed" id="modalDescription">Açıklama...</p></div><div class="stat-box"><p class="text-xs text-gray-400 mb-2 uppercase">Mevcut Etki</p><p class="text-lg font-bold money-font text-yellow-400" id="modalCurrentEffect">+0</p></div><div class="stat-box"><p class="text-xs text-gray-400 mb-2 uppercase">Sonraki Seviye</p><p class="text-lg font-bold money-font text-green-400" id="modalNextEffect">+0</p></div><div class="stat-box"><p class="text-xs text-gray-400 mb-2 uppercase">Maliyet</p><p class="text-2xl font-bold money-font text-white" id="modalCost">0 G</p></div><button onclick="investInProduct()" id="investButton" class="invest-btn mt-4">💰 Yatırım Yap</button></div></div></div>
+    <div id="profileModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeProfile()">×</button><div class="section-content"><div class="text-center mb-6"><div class="profile-avatar">👑</div><h2 class="text-2xl font-bold money-font text-white" id="profileUsername">Oyuncu</h2><p class="text-sm text-purple-400 font-semibold mt-1" id="profileID">ID: #88294155</p></div><div class="rank-badge"><p class="text-[10px] text-black/70 font-bold uppercase mb-1">Rütben</p><p class="text-xl font-black money-font text-black" id="profileRank">Stajyer CEO</p></div><div class="grid grid-cols-2 gap-3 mt-6"><div class="dashboard-btn" onclick="openSettings()">⚙️<p class="font-bold text-white text-sm">Ayarlar</p></div><div class="dashboard-btn" onclick="openGuide()">📖<p class="font-bold text-white text-sm">Rehber</p></div><div class="dashboard-btn" onclick="openVision()">👁️<p class="font-bold text-white text-sm">Vizyon</p></div><div class="dashboard-btn" onclick="openWallet()">💎<p class="font-bold text-white text-sm">Wallet</p></div></div></div></div></div>
+    <div id="settingsModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeSettings()">×</button><div class="section-content"><h2 class="text-2xl font-bold text-center mb-4 text-purple-400">⚙️ Ayarlar</h2><div class="info-box"><div class="flex justify-between items-center mb-4"><span>Ses</span><div class="toggle-switch active" id="soundToggle" onclick="toggleSound()"></div></div><div class="flex justify-between items-center"><span>Titreşim</span><div class="toggle-switch active" id="vibrationToggle" onclick="toggleVibration()"></div></div></div></div></div></div>
+    <div id="guideModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeGuide()">×</button><div class="section-content"><h2 class="text-center font-bold">📖 Rehber</h2><p class="text-sm mt-4">Tıkla ve biriktir!</p></div></div></div>
+    <div id="visionModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeVision()">×</button><div class="section-content"><h2 class="text-center font-bold">👁️ Vizyon</h2><p class="text-sm mt-4">Roadmap 2025...</p></div></div></div>
+    <div id="walletModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeWallet()">×</button><div class="section-content"><h2 class="text-center font-bold mb-4 text-green-400">💎 Cüzdan</h2><span class="wallet-status disconnected mb-4" id="walletStatusBadge">Bağlı Değil</span><input type="text" id="walletAddressInput" placeholder="TON adresinizi girin" class="w-full bg-black border-2 border-purple-500/30 p-3 rounded-lg text-sm text-white mb-3"><button onclick="connectWalletAddress()" class="w-full bg-green-600 py-3 rounded-lg font-bold">Cüzdanı Bağla</button></div></div></div>
+
+    <script>
+        // NAN Hataları için güvenli çekim
+        function safeInt(k, d) { let v = parseInt(localStorage.getItem(k)); return isNaN(v) ? d : v; }
+
+        let state = {
+            balance: parseFloat(localStorage.getItem('g_balance')) || 0,
+            pph: parseFloat(localStorage.getItem('g_pph')) || 0,
+            tpc: safeInt('g_tpc', 1),
+            adLimit: safeInt('g_ad_limit', 24),
+            friends: safeInt('g_friends', 0),
+            energy: 1000, maxEnergy: 1000, boostCount: 3,
+            lastDaily: safeInt('g_daily', 0),
+            username: localStorage.getItem('g_username') || 'Oyuncu',
+            userId: localStorage.getItem('g_userid') || '88294155',
+            walletAddress: localStorage.getItem('g_wallet') || '',
+            soundEnabled: localStorage.getItem('g_sound') !== 'false',
+            vibrationEnabled: localStorage.getItem('g_vibration') !== 'false'
+        };
+
+        const ranks = [
+            { name: "Stajyer CEO", min: 0, max: 1000 }, { name: "Genç Girişimci", min: 1000, max: 10000 },
+            { name: "Ofis Müdürü", min: 10000, max: 100000 }, { name: "Borsa Kaplanı", min: 100000, max: 1000000 },
+            { name: "Holding Sahibi", min: 1000000, max: 10000000 }, { name: "Küresel Patron", min: 10000000, max: 100000000 },
+            { name: "G-İmparatoru", min: 100000000, max: 1000000000 }
+        ];
+
+        const baseProducts = [
+            { name: "Bronz Parmaklık", icon: "🥉", baseCost: 100, baseTPC: 1, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "G-Hamster Çarkı", icon: "🐹", baseCost: 300, baseTPC: 0, basePPH: 10, desc: "Pasif gelir sağlar." },
+            { name: "Ofis Asistanı", icon: "👔", baseCost: 1500, baseTPC: 0, basePPH: 50, desc: "Pasif gelir sağlar." },
+            { name: "Altın Fare", icon: "🖱️", baseCost: 5000, baseTPC: 5, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Kripto Maden Kutusu", icon: "⛏️", baseCost: 15000, baseTPC: 0, basePPH: 250, desc: "Pasif gelir sağlar." },
+            { name: "Fiber İnternet", icon: "📡", baseCost: 40000, baseTPC: 15, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Freelance Yazılımcı", icon: "💻", baseCost: 100000, baseTPC: 0, basePPH: 1000, desc: "Pasif gelir sağlar." },
+            { name: "Yatırım Botu", icon: "🤖", baseCost: 250000, baseTPC: 0, basePPH: 2500, desc: "Pasif gelir sağlar." },
+            { name: "Bulut Sunucu", icon: "☁️", baseCost: 600000, baseTPC: 0, basePPH: 5000, desc: "Pasif gelir sağlar." },
+            { name: "İmparatorluk Tapusu", icon: "📜", baseCost: 1500000, baseTPC: 100, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Büyük Veri", icon: "📊", baseCost: 3000000, baseTPC: 0, basePPH: 12000, desc: "Pasif gelir sağlar." },
+            { name: "Kripto Çiftliği", icon: "🏭", baseCost: 7500000, baseTPC: 0, basePPH: 25000, desc: "Pasif gelir sağlar." },
+            { name: "Yapay Zeka Çipi", icon: "🧠", baseCost: 15000000, baseTPC: 500, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Global Uydu Ağı", icon: "🛰️", baseCost: 40000000, baseTPC: 0, basePPH: 60000, desc: "Pasif gelir sağlar." },
+            { name: "Merkez Bankası Ortağı", icon: "🏦", baseCost: 100000000, baseTPC: 0, basePPH: 150000, desc: "Pasif gelir sağlar." },
+            { name: "Kuantum Bilgisayar", icon: "⚛️", baseCost: 250000000, baseTPC: 2000, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Dijital Şehir", icon: "🏙️", baseCost: 600000000, baseTPC: 0, basePPH: 500000, desc: "Pasif gelir sağlar." },
+            { name: "Mars Kolonisi", icon: "🚀", baseCost: 1500000000, baseTPC: 0, basePPH: 1500000, desc: "Pasif gelir sağlar." },
+            { name: "G-Zihin Ağı", icon: "🌐", baseCost: 4000000000, baseTPC: 10000, basePPH: 0, desc: "Tık gücünü artırır." },
+            { name: "Evrensel Para Birimi", icon: "💫", baseCost: 10000000000, baseTPC: 0, basePPH: 10000000, desc: "Efsanevi kaza
